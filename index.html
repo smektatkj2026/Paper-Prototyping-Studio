@@ -215,7 +215,7 @@
 
     <!-- Hidden File Input -->
     <input type="file" id="photo-file-input" accept="image/*" multiple onchange="handleFilesSelected(event)" class="hidden">
-
+    <input type="file" id="camera-file-input" accept="image/*" capture="environment" onchange="handleFilesSelected(event)" class="hidden">
     <!-- RENAME PROJECT MODAL -->
     <div id="modal-rename-project" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-5 flex flex-col gap-4 shadow-2xl">
@@ -362,7 +362,10 @@
                     <p class="text-[11px] sm:text-sm text-slate-400 mt-1">Geser foto sketsa untuk mengubah urutan layar secara bebas.</p>
                 </div>
                 <div class="flex items-center gap-2 w-full md:w-auto shrink-0">
-                    <button onclick="triggerPhotoUpload()" class="w-full md:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 min-h-[42px] touch-manipulation">
+                    <button onclick="triggerCameraUpload()" class="flex-1 md:flex-none px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 min-h-[42px] touch-manipulation">
+                        <i class="fa-solid fa-camera"></i> Kamera
+                    </button>
+                    <button onclick="triggerPhotoUpload()" class="flex-1 md:flex-none px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30 min-h-[42px] touch-manipulation">
                         <i class="fa-solid fa-upload"></i> Upload Foto Sketsa
                     </button>
                 </div>
@@ -400,12 +403,7 @@
                     <i class="fa-solid fa-cloud-arrow-up"></i>
                 </div>
                 <h3 class="text-base font-bold text-slate-200">Belum Ada Foto Sketsa</h3>
-                <p class="text-xs text-slate-400 mt-1 max-w-sm">Unggah foto sketsa kertas antarmuka aplikasi Anda untuk mulai membuat prototipe interaktif.</p>
-                <div class="flex items-center gap-2.5 mt-5">
-                    <button onclick="triggerPhotoUpload()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-indigo-600/30 touch-manipulation">
-                        <i class="fa-solid fa-upload"></i> Upload Foto Sketsa Pertama
-                    </button>
-                </div>
+                <p class="text-xs text-slate-400 mt-1 max-w-sm">Unggah foto sketsa kertas antarmuka aplikasi Anda menggunakan tombol <strong>Kamera</strong> atau <strong>Upload Foto Sketsa</strong> di atas untuk mulai membuat prototipe interaktif.</p>
             </div>
 
             <!-- Screen Cards Grid -->
@@ -425,13 +423,13 @@
                     <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
                         <!-- Mode Tools (Draw vs Move/Pan) -->
                         <div class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 backdrop-blur-md">
-                            <button id="btn-canvas-mode-draw" onclick="setCanvasToolMode('draw')" title="Buat Hotspot / Area Interaktif" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                            <button id="btn-canvas-mode-draw" onclick="setCanvasToolMode('draw')" title="Buat Tombol / Area Interaktif pada Sketsa" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition">
                                 <i class="fa-solid fa-vector-square text-xs"></i>
-                                <span class="hidden sm:inline">Hotspot</span>
+                                <span>Buat Tombol</span>
                             </button>
                             <button id="btn-canvas-mode-pan" onclick="setCanvasToolMode('pan')" title="Mode Geser / Pan Gambar (Tahan Spacebar)" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
                                 <i class="fa-solid fa-hand text-xs"></i>
-                                <span class="hidden sm:inline">Geser</span>
+                                <span>Geser</span>
                             </button>
                         </div>
 
@@ -447,78 +445,87 @@
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="relative">
-                            <button onclick="toggleCanvasSidebar()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-lg min-h-[34px]">
-                                <i class="fa-solid fa-sliders"></i>
-                                <span id="sidebar-hotspot-count-badge">0 interaksi</span>
-                            </button>
-                            
-                            <div id="canvas-sidebar" class="hidden fixed sm:absolute inset-x-3 bottom-4 sm:bottom-auto sm:inset-x-auto sm:right-0 sm:mt-2 w-auto sm:w-80 bg-slate-950/95 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4 shadow-2xl z-50 max-h-[80vh] sm:max-h-none overflow-y-auto">
-                                <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5 sm:hidden">
-                                    <span class="text-xs font-bold text-slate-200"><i class="fa-solid fa-sliders text-indigo-400 mr-1.5"></i>Pengaturan Area Interaktif</span>
-                                    <button onclick="toggleCanvasSidebar()" class="text-slate-400 hover:text-white text-sm p-1">
-                                        <i class="fa-solid fa-xmark"></i>
-                                    </button>
+                <!-- Banner Petunjuk Mode Aktif untuk Siswa -->
+                <div id="canvas-mode-hint" class="bg-indigo-950/60 border-b border-indigo-500/30 px-3 sm:px-4 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-indigo-200">
+                    <i class="fa-solid fa-hand-pointer text-indigo-400 shrink-0"></i>
+                    <span><strong>Mode Buat Tombol Aktif:</strong> Seret kursor atau jari di atas foto sketsa untuk menggambar kotak area interaktif, lalu pilih layar tujuan.</span>
+                </div>
+
+                <div class="relative w-full">
+                    <div id="canvas-viewport" class="w-full h-[480px] sm:h-[580px] md:h-[640px] bg-slate-950 bg-grid-pattern relative overflow-auto flex items-center justify-center p-3 sm:p-6">
+                        <div id="canvas-stage" class="relative shadow-2xl transition-transform duration-150 origin-center rounded-2xl overflow-hidden border border-slate-700/50 bg-slate-900 canvas-drawing-area cursor-crosshair max-h-full max-w-full flex items-center justify-center">
+                            <img id="canvas-image" src="" alt="Canvas Screen" class="max-h-[420px] sm:max-h-[520px] md:max-h-[580px] max-w-full object-contain block select-none pointer-events-none">
+                            <div id="hotspot-draw-helper" class="absolute border-2 border-indigo-400 bg-indigo-500/20 hidden pointer-events-none z-30"></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Button & Sidebar Pengaturan Interaksi -->
+                    <div class="absolute bottom-4 right-4 z-40">
+                        <button onclick="toggleCanvasSidebar()" class="px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-2xl shadow-indigo-600/40 border border-indigo-400/40 active:scale-95 touch-manipulation">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span id="sidebar-hotspot-count-badge">0 interaksi</span>
+                        </button>
+
+                        <div id="canvas-sidebar" class="hidden fixed sm:absolute inset-x-3 bottom-4 sm:bottom-14 sm:inset-x-auto sm:right-0 w-auto sm:w-80 bg-slate-950/95 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4 shadow-2xl z-50 max-h-[80vh] sm:max-h-[520px] overflow-y-auto backdrop-blur-md">
+                            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                                <span class="text-xs font-bold text-slate-200"><i class="fa-solid fa-sliders text-indigo-400 mr-1.5"></i>Pengaturan Area Interaktif</span>
+                                <button onclick="toggleCanvasSidebar()" class="text-slate-400 hover:text-white text-sm p-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <div id="sidebar-content-body" class="flex flex-col gap-4">
+                                <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl flex items-center gap-2.5 text-xs text-slate-300">
+                                    <i class="fa-solid fa-hand-pointer text-indigo-400 text-sm"></i>
+                                    <span>Gunakan mode <strong>Buat Tombol</strong> untuk menggambar area, atau mode <strong>Geser</strong> untuk menggeser gambar.</span>
                                 </div>
-                                <div id="sidebar-content-body" class="flex flex-col gap-4">
-                                    <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-xl flex items-center gap-2.5 text-xs text-slate-300">
-                                        <i class="fa-solid fa-hand-pointer text-indigo-400 text-sm"></i>
-                                        <span>Gunakan mode <strong>Hotspot</strong> untuk menggambar area, atau mode <strong>Geser (Pan)</strong> untuk menggeser gambar.</span>
+
+                                <div id="hotspot-editor-panel" class="hidden flex-col gap-3 bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
+                                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-link text-indigo-400"></i> Target Navigasi
+                                        </span>
+                                        <button onclick="deleteSelectedHotspot()" title="Hapus Area Interaktif" class="text-rose-400 hover:text-rose-300 text-xs p-1">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
                                     </div>
 
-                                    <div id="hotspot-editor-panel" class="hidden flex-col gap-3 bg-slate-900/90 border border-slate-800 p-3.5 rounded-xl">
-                                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
-                                            <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                                                <i class="fa-solid fa-link text-indigo-400"></i> Target Navigasi
-                                            </span>
-                                            <button onclick="deleteSelectedHotspot()" title="Hapus Area Interaktif" class="text-rose-400 hover:text-rose-300 text-xs p-1">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
-                                        </div>
+                                    <div class="flex flex-col gap-2">
+                                        <select id="hotspot-target-select" onchange="updateSelectedHotspotTarget(this.value)" class="w-full bg-slate-950 text-slate-100 text-xs p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-indigo-500 max-w-[260px] md:max-w-xs truncate">
+                                        </select>
 
-                                        <div class="flex flex-col gap-2">
-                                            <select id="hotspot-target-select" onchange="updateSelectedHotspotTarget(this.value)" class="w-full bg-slate-950 text-slate-100 text-xs p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-indigo-500 max-w-[260px] md:max-w-xs truncate">
-                                            </select>
-
-                                            <div id="target-thumbnail-preview" class="hidden bg-slate-950 border border-slate-800 p-2 rounded-xl items-center gap-3">
-                                                <div class="w-14 h-16 bg-slate-900 rounded-lg overflow-hidden border border-slate-800 shrink-0 flex items-center justify-center">
-                                                    <img id="target-preview-img" src="" class="max-h-full max-w-full object-contain">
-                                                </div>
-                                                <div class="overflow-hidden flex-1">
-                                                    <span id="target-preview-title" class="text-xs font-bold text-slate-200 block truncate">Target Screen</span>
-                                                    <span class="text-[10px] text-emerald-400 font-semibold block mt-0.5"><i class="fa-solid fa-circle-check text-[9px] mr-1"></i>Tujuan Navigasi</span>
-                                                </div>
+                                        <div id="target-thumbnail-preview" class="hidden bg-slate-950 border border-slate-800 p-2 rounded-xl items-center gap-3">
+                                            <div class="w-14 h-16 bg-slate-900 rounded-lg overflow-hidden border border-slate-800 shrink-0 flex items-center justify-center">
+                                                <img id="target-preview-img" src="" class="max-h-full max-w-full object-contain">
+                                            </div>
+                                            <div class="overflow-hidden flex-1">
+                                                <span id="target-preview-title" class="text-xs font-bold text-slate-200 block truncate">Target Screen</span>
+                                                <span class="text-[10px] text-emerald-400 font-semibold block mt-0.5"><i class="fa-solid fa-circle-check text-[9px] mr-1"></i>Tujuan Navigasi</span>
                                             </div>
                                         </div>
-
-                                        <div class="mt-1">
-                                            <label for="hotspot-transition-select" class="text-[11px] font-semibold text-slate-400 block mb-1">Efek Transisi:</label>
-                                            <select id="hotspot-transition-select" onchange="updateSelectedHotspotTransition(this.value)" class="w-full bg-slate-950 text-slate-100 text-xs p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-indigo-500">
-                                                <option value="instant">Instant Swap</option>
-                                                <option value="slide-left">Slide Left (Next)</option>
-                                                <option value="slide-right">Slide Right (Back)</option>
-                                                <option value="slide-up">Slide Up</option>
-                                                <option value="fade">Dissolve / Fade</option>
-                                            </select>
-                                        </div>
                                     </div>
 
-                                    <div class="pt-2 border-t border-slate-800/80 flex flex-col gap-2">
-                                        <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">GANTI LAYAR</span>
-                                        <div id="sidebar-switch-screens-grid" class="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
-                                        </div>
+                                    <div class="mt-1">
+                                        <label for="hotspot-transition-select" class="text-[11px] font-semibold text-slate-400 block mb-1">Efek Transisi:</label>
+                                        <select id="hotspot-transition-select" onchange="updateSelectedHotspotTransition(this.value)" class="w-full bg-slate-950 text-slate-100 text-xs p-2.5 rounded-xl border border-slate-800 focus:outline-none focus:border-indigo-500">
+                                            <option value="instant">Instant Swap</option>
+                                            <option value="slide-left">Slide Left (Next)</option>
+                                            <option value="slide-right">Slide Right (Back)</option>
+                                            <option value="slide-up">Slide Up</option>
+                                            <option value="fade">Dissolve / Fade</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-slate-800/80 flex flex-col gap-2">
+                                    <span class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">GANTI LAYAR</span>
+                                    <div id="sidebar-switch-screens-grid" class="grid grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1">
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div id="canvas-viewport" class="w-full h-[480px] sm:h-[580px] md:h-[640px] bg-slate-950 bg-grid-pattern relative overflow-auto flex items-center justify-center p-3 sm:p-6">
-                    <div id="canvas-stage" class="relative shadow-2xl transition-transform duration-150 origin-center rounded-2xl overflow-hidden border border-slate-700/50 bg-slate-900 canvas-drawing-area cursor-crosshair max-h-full max-w-full flex items-center justify-center">
-                        <img id="canvas-image" src="" alt="Canvas Screen" class="max-h-[420px] sm:max-h-[520px] md:max-h-[580px] max-w-full object-contain block select-none pointer-events-none">
-                        <div id="hotspot-draw-helper" class="absolute border-2 border-indigo-400 bg-indigo-500/20 hidden pointer-events-none z-30"></div>
                     </div>
                 </div>
             </div>
@@ -825,6 +832,59 @@
                         <button type="button" onclick="closeColorAdjusterModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition">Batal</button>
                         <button type="button" onclick="saveColorAdjustments()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/30 transition">Simpan Filter</button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCUMENT PERSPECTIVE SCANNER MODAL -->
+    <div id="modal-perspective-scanner" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-2 sm:p-6 overflow-hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[95dvh] my-auto">
+            <div class="px-4 sm:px-5 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-850 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-expand text-emerald-400"></i> Sesuaikan Sudut Kertas (Document Scan)
+                    </h3>
+                    <p id="scanner-queue-indicator" class="text-[10px] sm:text-xs text-slate-400 truncate">Geser 4 titik sudut ke ujung kertas sketsa Anda.</p>
+                </div>
+                <button onclick="cancelPerspectiveScan()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark text-xs sm:text-base"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 bg-slate-950 p-3 sm:p-4 relative flex items-center justify-center min-h-[280px] sm:min-h-[380px] max-h-[58vh] overflow-hidden select-none touch-none" id="scanner-stage-container">
+                <div id="scanner-canvas-wrapper" class="relative inline-flex items-center justify-center max-w-full max-h-full">
+                    <canvas id="scanner-canvas" class="max-w-full max-h-[52vh] object-contain shadow-2xl rounded-lg block"></canvas>
+                    <svg id="scanner-overlay-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible">
+                        <polygon id="scanner-polygon" points="" fill="rgba(16, 185, 129, 0.16)" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />
+                        <line id="scanner-diag-1" stroke="rgba(16, 185, 129, 0.35)" stroke-width="1" stroke-dasharray="4,4" />
+                        <line id="scanner-diag-2" stroke="rgba(16, 185, 129, 0.35)" stroke-width="1" stroke-dasharray="4,4" />
+                    </svg>
+                    <div id="scanner-handle-tl" data-corner="tl" class="crop-corner-handle !bg-emerald-500 cursor-move z-20" style="transform: translate(-50%, -50%);"></div>
+                    <div id="scanner-handle-tr" data-corner="tr" class="crop-corner-handle !bg-emerald-500 cursor-move z-20" style="transform: translate(-50%, -50%);"></div>
+                    <div id="scanner-handle-br" data-corner="br" class="crop-corner-handle !bg-emerald-500 cursor-move z-20" style="transform: translate(-50%, -50%);"></div>
+                    <div id="scanner-handle-bl" data-corner="bl" class="crop-corner-handle !bg-emerald-500 cursor-move z-20" style="transform: translate(-50%, -50%);"></div>
+                </div>
+            </div>
+
+            <div class="p-3 sm:p-4 bg-slate-850 border-t border-slate-800 flex flex-col gap-2.5 shrink-0">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span><i class="fa-solid fa-circle-info text-emerald-400 mr-1"></i>Tarik titik hijau ke 4 sudut kertas agar foto otomatis diluruskan.</span>
+                    <button type="button" onclick="resetScannerCorners()" class="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 text-amber-400 border border-slate-800 font-semibold shrink-0 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Reset Sudut
+                    </button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 w-full">
+                    <button type="button" onclick="skipPerspectiveScan()" class="px-2 sm:px-4 py-2.5 bg-slate-950 hover:bg-slate-900 text-slate-300 border border-slate-800 rounded-2xl text-xs font-semibold transition text-center">
+                        Lewati
+                    </button>
+                    <button type="button" onclick="cancelPerspectiveScan()" class="px-2 sm:px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-rose-300 rounded-2xl text-xs font-semibold transition text-center">
+                        Batal
+                    </button>
+                    <button type="button" onclick="applyPerspectiveScan()" class="px-2 sm:px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-bold transition text-center shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Simpan</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1183,6 +1243,11 @@
             document.getElementById('photo-file-input').click();
         }
 
+        function triggerCameraUpload() {
+            const camInput = document.getElementById('camera-file-input');
+            if (camInput) camInput.click();
+        }
+
         function sanitizeFileName(name) {
             if (!name) return `Screen ${projectData.screens.length + 1}`;
             let clean = name.replace(/\.[^/.]+$/, "");
@@ -1194,6 +1259,394 @@
             return clean || `Layar ${projectData.screens.length + 1}`;
         }
 
+        let scannerQueue = [];
+        let scannerMode = 'upload'; // 'upload' | 'edit'
+        let scannerEditScreenId = null;
+        let scannerCurrentItem = null;
+        let scannerImageObj = null;
+        let scannerCorners = { tl: { x: 0.08, y: 0.08 }, tr: { x: 0.92, y: 0.08 }, br: { x: 0.92, y: 0.92 }, bl: { x: 0.08, y: 0.92 } };
+        let scannerActiveHandle = null;
+
+        async function handleFilesSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            showToast("Memproses foto...", "info");
+            const processed = [];
+
+            for (const file of files) {
+                try {
+                    const screenObj = await processImageFile(file);
+                    if (screenObj && screenObj.imageData) {
+                        processed.push(screenObj);
+                    }
+                } catch (err) {
+                    console.error("Gagal memproses file:", err);
+                }
+            }
+
+            if (event.target) event.target.value = '';
+
+            if (processed.length > 0) {
+                scannerMode = 'upload';
+                scannerQueue = processed;
+                try {
+                    openNextScannerItem();
+                } catch (err) {
+                    console.error("Fallback simpan langsung:", err);
+                    processed.forEach(item => {
+                        item.isStart = projectData.screens.length === 0;
+                        projectData.screens.push(item);
+                    });
+                    saveProjectToStorage();
+                    renderScreensGrid();
+                    showToast(`${processed.length} foto berhasil ditambahkan!`, "success");
+                }
+            } else {
+                showToast("Gagal memuat foto. Pastikan format file adalah gambar (JPG/PNG).", "error");
+            }
+        }
+
+        function openPerspectiveScannerForScreen(screenId) {
+            const screen = projectData.screens.find(s => s.id === screenId);
+            if (!screen) return;
+            if (!screen.rawOriginalImageData) {
+                screen.rawOriginalImageData = screen.originalImageData || screen.imageData;
+            }
+            scannerMode = 'edit';
+            scannerEditScreenId = screenId;
+            scannerQueue = [{
+                ...screen,
+                imageData: screen.imageData
+            }];
+            openNextScannerItem();
+        }
+
+        function openNextScannerItem() {
+            if (!scannerQueue.length) {
+                closePerspectiveScannerModal();
+                const currentSort = document.getElementById('sort-screens') ? document.getElementById('sort-screens').value : 'date-newest';
+                sortScreensList(currentSort, false);
+                saveProjectToStorage();
+                renderScreensGrid();
+                if (activeView === 'canvas') renderCanvasStage();
+                if (activeView === 'flow') renderFlowMap();
+                return;
+            }
+
+            scannerCurrentItem = scannerQueue.shift();
+            const indicator = document.getElementById('scanner-queue-indicator');
+            if (indicator) {
+                const remain = scannerQueue.length;
+                indicator.innerText = remain > 0
+                    ? `Geser 4 titik sudut ke ujung kertas (${remain + 1} foto tersisa).`
+                    : `Geser 4 titik sudut ke ujung kertas sketsa Anda.`;
+            }
+
+            const canvas = document.getElementById('scanner-canvas');
+            const modal = document.getElementById('modal-perspective-scanner');
+            if (!canvas || !modal) {
+                if (scannerMode === 'upload' && scannerCurrentItem) {
+                    scannerCurrentItem.isStart = projectData.screens.length === 0;
+                    projectData.screens.push(scannerCurrentItem);
+                }
+                openNextScannerItem();
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onerror = function() {
+                if (scannerMode === 'upload' && scannerCurrentItem) {
+                    scannerCurrentItem.isStart = projectData.screens.length === 0;
+                    projectData.screens.push(scannerCurrentItem);
+                    showToast("Foto ditambahkan langsung.", "info");
+                }
+                openNextScannerItem();
+            };
+            img.onload = function() {
+                scannerImageObj = img;
+                canvas.width = img.naturalWidth || img.width || 800;
+                canvas.height = img.naturalHeight || img.height || 1000;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                modal.classList.remove('hidden');
+                resetScannerCorners();
+                requestAnimationFrame(() => {
+                    setTimeout(updateScannerOverlayUI, 80);
+                });
+            };
+            img.src = scannerCurrentItem.imageData;
+        }
+
+        function resetScannerCorners() {
+            scannerCorners = {
+                tl: { x: 0.08, y: 0.08 },
+                tr: { x: 0.92, y: 0.08 },
+                br: { x: 0.92, y: 0.92 },
+                bl: { x: 0.08, y: 0.92 }
+            };
+            updateScannerOverlayUI();
+        }
+
+        function updateScannerOverlayUI() {
+            const canvas = document.getElementById('scanner-canvas');
+            const wrapper = document.getElementById('scanner-canvas-wrapper');
+            if (!canvas || !wrapper) return;
+
+            const cRect = canvas.getBoundingClientRect();
+            const wRect = wrapper.getBoundingClientRect();
+            if (cRect.width === 0 || cRect.height === 0) return;
+
+            const offsetX = cRect.left - wRect.left;
+            const offsetY = cRect.top - wRect.top;
+
+            const pts = {};
+            ['tl', 'tr', 'br', 'bl'].forEach(k => {
+                const px = offsetX + scannerCorners[k].x * cRect.width;
+                const py = offsetY + scannerCorners[k].y * cRect.height;
+                pts[k] = { x: px, y: py };
+                const handle = document.getElementById(`scanner-handle-${k}`);
+                if (handle) {
+                    handle.style.left = `${px}px`;
+                    handle.style.top = `${py}px`;
+                }
+            });
+
+            const poly = document.getElementById('scanner-polygon');
+            if (poly) {
+                poly.setAttribute('points', `${pts.tl.x},${pts.tl.y} ${pts.tr.x},${pts.tr.y} ${pts.br.x},${pts.br.y} ${pts.bl.x},${pts.bl.y}`);
+            }
+
+            const d1 = document.getElementById('scanner-diag-1');
+            const d2 = document.getElementById('scanner-diag-2');
+            if (d1) {
+                d1.setAttribute('x1', pts.tl.x); d1.setAttribute('y1', pts.tl.y);
+                d1.setAttribute('x2', pts.br.x); d1.setAttribute('y2', pts.br.y);
+            }
+            if (d2) {
+                d2.setAttribute('x1', pts.tr.x); d2.setAttribute('y1', pts.tr.y);
+                d2.setAttribute('x2', pts.bl.x); d2.setAttribute('y2', pts.bl.y);
+            }
+        }
+
+        function setupPerspectiveScannerListeners() {
+            const keys = ['tl', 'tr', 'br', 'bl'];
+            const onStart = (e) => {
+                const target = e.target.closest('[data-corner]');
+                if (!target || !keys.includes(target.dataset.corner)) return;
+                scannerActiveHandle = target.dataset.corner;
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const onMove = (e) => {
+                if (!scannerActiveHandle) return;
+                const canvas = document.getElementById('scanner-canvas');
+                if (!canvas) return;
+                const rect = canvas.getBoundingClientRect();
+                const touch = e.touches && e.touches.length > 0 ? e.touches[0] : null;
+                const clientX = touch ? touch.clientX : e.clientX;
+                const clientY = touch ? touch.clientY : e.clientY;
+
+                const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+                const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+                scannerCorners[scannerActiveHandle] = { x: nx, y: ny };
+                updateScannerOverlayUI();
+                if (e.cancelable) e.preventDefault();
+            };
+
+            const onEnd = () => {
+                scannerActiveHandle = null;
+            };
+
+            keys.forEach(k => {
+                const h = document.getElementById(`scanner-handle-${k}`);
+                if (h) {
+                    h.addEventListener('mousedown', onStart);
+                    h.addEventListener('touchstart', onStart, { passive: false });
+                }
+            });
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchend', onEnd);
+            window.addEventListener('resize', () => {
+                const modal = document.getElementById('modal-perspective-scanner');
+                if (modal && !modal.classList.contains('hidden')) {
+                    updateScannerOverlayUI();
+                }
+            });
+        }
+
+        function solveLinearSystem8(A, b) {
+            const n = 8;
+            const M = A.map((row, i) => [...row, b[i]]);
+            for (let col = 0; col < n; col++) {
+                let pivot = col;
+                for (let row = col + 1; row < n; row++) {
+                    if (Math.abs(M[row][col]) > Math.abs(M[pivot][col])) pivot = row;
+                }
+                const temp = M[col]; M[col] = M[pivot]; M[pivot] = temp;
+                const div = M[col][col];
+                if (Math.abs(div) < 1e-12) continue;
+                for (let j = col; j <= n; j++) M[col][j] /= div;
+                for (let row = 0; row < n; row++) {
+                    if (row === col) continue;
+                    const factor = M[row][col];
+                    for (let j = col; j <= n; j++) M[row][j] -= factor * M[col][j];
+                }
+            }
+            return M.map(row => row[n]);
+        }
+
+        function computeHomography(srcPts, dstPts) {
+            const A = [];
+            const b = [];
+            for (let i = 0; i < 4; i++) {
+                const u = dstPts[i].x, v = dstPts[i].y;
+                const x = srcPts[i].x, y = srcPts[i].y;
+                A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+                b.push(x);
+                A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+                b.push(y);
+            }
+            return solveLinearSystem8(A, b);
+        }
+
+        function warpImagePerspective(img, cornersNorm) {
+            const sw = img.naturalWidth || img.width;
+            const sh = img.naturalHeight || img.height;
+
+            const srcCanvas = document.createElement('canvas');
+            srcCanvas.width = sw;
+            srcCanvas.height = sh;
+            const srcCtx = srcCanvas.getContext('2d');
+            srcCtx.drawImage(img, 0, 0, sw, sh);
+            const srcData = srcCtx.getImageData(0, 0, sw, sh).data;
+
+            const srcPts = [
+                { x: cornersNorm.tl.x * sw, y: cornersNorm.tl.y * sh },
+                { x: cornersNorm.tr.x * sw, y: cornersNorm.tr.y * sh },
+                { x: cornersNorm.br.x * sw, y: cornersNorm.br.y * sh },
+                { x: cornersNorm.bl.x * sw, y: cornersNorm.bl.y * sh }
+            ];
+
+            const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+            const widthTop = dist(srcPts[0], srcPts[1]);
+            const widthBottom = dist(srcPts[3], srcPts[2]);
+            const heightLeft = dist(srcPts[0], srcPts[3]);
+            const heightRight = dist(srcPts[1], srcPts[2]);
+
+            let outW = Math.max(200, Math.round(Math.max(widthTop, widthBottom)));
+            let outH = Math.max(200, Math.round(Math.max(heightLeft, heightRight)));
+
+            const maxOut = 1100;
+            if (outW > maxOut || outH > maxOut) {
+                const scale = maxOut / Math.max(outW, outH);
+                outW = Math.round(outW * scale);
+                outH = Math.round(outH * scale);
+            }
+
+            const dstPts = [
+                { x: 0, y: 0 },
+                { x: outW - 1, y: 0 },
+                { x: outW - 1, y: outH - 1 },
+                { x: 0, y: outH - 1 }
+            ];
+
+            const h = computeHomography(srcPts, dstPts);
+
+            const dstCanvas = document.createElement('canvas');
+            dstCanvas.width = outW;
+            dstCanvas.height = outH;
+            const dstCtx = dstCanvas.getContext('2d');
+            const dstImage = dstCtx.createImageData(outW, outH);
+            const dstData = dstImage.data;
+
+            for (let v = 0; v < outH; v++) {
+                for (let u = 0; u < outW; u++) {
+                    const denom = h[6] * u + h[7] * v + 1;
+                    const sx = (h[0] * u + h[1] * v + h[2]) / denom;
+                    const sy = (h[3] * u + h[4] * v + h[5]) / denom;
+                    const dstIdx = (v * outW + u) * 4;
+
+                    if (sx >= 0 && sx < sw - 1 && sy >= 0 && sy < sh - 1) {
+                        const x0 = Math.floor(sx), y0 = Math.floor(sy);
+                        const dx = sx - x0, dy = sy - y0;
+                        const i00 = (y0 * sw + x0) * 4;
+                        const i10 = i00 + 4;
+                        const i01 = i00 + sw * 4;
+                        const i11 = i01 + 4;
+
+                        for (let c = 0; c < 3; c++) {
+                            const top = srcData[i00 + c] * (1 - dx) + srcData[i10 + c] * dx;
+                            const bot = srcData[i01 + c] * (1 - dx) + srcData[i11 + c] * dx;
+                            dstData[dstIdx + c] = Math.round(top * (1 - dy) + bot * dy);
+                        }
+                        dstData[dstIdx + 3] = 255;
+                    } else {
+                        dstData[dstIdx] = 255;
+                        dstData[dstIdx + 1] = 255;
+                        dstData[dstIdx + 2] = 255;
+                        dstData[dstIdx + 3] = 255;
+                    }
+                }
+            }
+
+            dstCtx.putImageData(dstImage, 0, 0);
+            return dstCanvas.toDataURL('image/jpeg', 0.88);
+        }
+
+        function applyPerspectiveScan() {
+            if (!scannerCurrentItem || !scannerImageObj) return;
+            try {
+                const warpedData = warpImagePerspective(scannerImageObj, scannerCorners);
+                if (scannerMode === 'edit' && scannerEditScreenId) {
+                    const target = projectData.screens.find(s => s.id === scannerEditScreenId);
+                    if (target) {
+                        target.imageData = warpedData;
+                        target.originalImageData = warpedData;
+                    }
+                    showToast("Sudut kertas berhasil diluruskan!", "success");
+                } else {
+                    scannerCurrentItem.imageData = warpedData;
+                    scannerCurrentItem.originalImageData = warpedData;
+                    scannerCurrentItem.isStart = projectData.screens.length === 0;
+                    projectData.screens.push(scannerCurrentItem);
+                    showToast("Foto sketsa berhasil diluruskan & ditambahkan!", "success");
+                }
+            } catch (err) {
+                console.error("Perspective warp error:", err);
+                if (scannerMode === 'upload') {
+                    scannerCurrentItem.isStart = projectData.screens.length === 0;
+                    projectData.screens.push(scannerCurrentItem);
+                }
+                showToast("Sudut tidak valid, menyimpan foto asli.", "warning");
+            }
+            openNextScannerItem();
+        }
+
+        function skipPerspectiveScan() {
+            if (scannerMode === 'upload' && scannerCurrentItem) {
+                scannerCurrentItem.isStart = projectData.screens.length === 0;
+                projectData.screens.push(scannerCurrentItem);
+                showToast("Foto ditambahkan tanpa koreksi sudut.", "info");
+            }
+            openNextScannerItem();
+        }
+
+        function cancelPerspectiveScan() {
+            scannerQueue = [];
+            scannerCurrentItem = null;
+            scannerEditScreenId = null;
+            closePerspectiveScannerModal();
+        }
+
+        function closePerspectiveScannerModal() {
+            document.getElementById('modal-perspective-scanner').classList.add('hidden');
+        }
+
         function processImageFile(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1202,83 +1655,61 @@
                     const img = new Image();
                     img.onerror = () => reject(new Error("Gambar tidak dapat dimuat."));
                     img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const maxDim = 1200;
-                        let w = img.width;
-                        let h = img.height;
+                        try {
+                            const canvas = document.createElement('canvas');
+                            const maxDim = 1200;
+                            let w = img.naturalWidth || img.width;
+                            let h = img.naturalHeight || img.height;
 
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
+                            if (!w || !h) {
+                                reject(new Error("Dimensi gambar tidak valid."));
+                                return;
                             }
-                        }
 
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.fillStyle = "#ffffff";
-                        ctx.fillRect(0, 0, w, h);
-                        ctx.drawImage(img, 0, 0, w, h);
-                        
-                        const compressedData = canvas.toDataURL('image/jpeg', 0.80);
-                        
-                        const screenObj = {
-                            id: 'scr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                            title: sanitizeFileName(file.name || `Sketsa ${projectData.screens.length + 1}`),
-                            imageData: compressedData,
-                            originalImageData: compressedData,
-                            rawOriginalImageData: compressedData,
-                            active: true,
-                            isStart: projectData.screens.length === 0,
-                            hotspots: [],
-                            worksheet: {
-                                studentName: '',
-                                studentClass: '',
-                                date: new Date().toLocaleDateString('id-ID')
-                            },
-                            createdAt: Date.now()
-                        };
-                        resolve(screenObj);
+                            if (w > maxDim || h > maxDim) {
+                                if (w > h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = "#ffffff";
+                            ctx.fillRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            
+                            const compressedData = canvas.toDataURL('image/jpeg', 0.80);
+                            
+                            const screenObj = {
+                                id: 'scr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                                title: sanitizeFileName(file.name || `Sketsa ${projectData.screens.length + 1}`),
+                                imageData: compressedData,
+                                originalImageData: compressedData,
+                                rawOriginalImageData: compressedData,
+                                active: true,
+                                isStart: projectData.screens.length === 0,
+                                hotspots: [],
+                                worksheet: {
+                                    studentName: '',
+                                    studentClass: '',
+                                    date: new Date().toLocaleDateString('id-ID')
+                                },
+                                createdAt: Date.now()
+                            };
+                            resolve(screenObj);
+                        } catch (canvasErr) {
+                            reject(canvasErr);
+                        }
                     };
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
-        }
-
-        async function handleFilesSelected(event) {
-            const files = Array.from(event.target.files);
-            if (!files.length) return;
-
-            let loadedCount = 0;
-            showToast("Memproses & mengompresi foto...", "info");
-
-            for (const file of files) {
-                try {
-                    const screenObj = await processImageFile(file);
-                    projectData.screens.push(screenObj);
-                    loadedCount++;
-                } catch (err) {
-                    console.error(err);
-                }
-            }
-
-            if (loadedCount > 0) {
-                const currentSort = document.getElementById('sort-screens') ? document.getElementById('sort-screens').value : 'date-newest';
-                sortScreensList(currentSort, false);
-                
-                saveProjectToStorage();
-                renderScreensGrid();
-                showToast(`${loadedCount} Foto sketsa berhasil ditambahkan!`, 'success');
-            } else {
-                showToast("Gagal memuat foto.", "error");
-            }
-            
-            event.target.value = '';
         }
 
         function renderScreensGrid() {
@@ -1335,6 +1766,9 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${screen.isStart ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold tracking-tight flex items-center"><i class="fa-solid fa-star text-[9px] text-amber-400 mr-1"></i>START</span>' : ''}
+                            <button onclick="openPerspectiveScannerForScreen('${screen.id}')" title="Sesuaikan Sudut Kertas (Document Scan)" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-400 text-xs flex items-center justify-center transition border border-slate-800">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
                             <button onclick="openColorAdjusterModal('${screen.id}')" title="Pengaturan Warna Foto" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-indigo-300 text-xs flex items-center justify-center transition border border-slate-800">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                             </button>
@@ -1581,15 +2015,24 @@
             const btnDraw = document.getElementById('btn-canvas-mode-draw');
             const btnPan = document.getElementById('btn-canvas-mode-pan');
             const stage = document.getElementById('canvas-stage');
+            const hintBar = document.getElementById('canvas-mode-hint');
 
             if (mode === 'pan') {
                 if (btnPan) btnPan.className = "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition";
                 if (btnDraw) btnDraw.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition";
                 if (stage) stage.style.cursor = 'grab';
+                if (hintBar) {
+                    hintBar.className = "bg-amber-950/50 border-b border-amber-500/30 px-3 sm:px-4 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-amber-200";
+                    hintBar.innerHTML = `<i class="fa-solid fa-hand text-amber-400 shrink-0"></i><span><strong>Mode Geser Aktif:</strong> Seret gambar untuk menggeser posisi sketsa di layar.</span>`;
+                }
             } else {
                 if (btnDraw) btnDraw.className = "px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 transition";
                 if (btnPan) btnPan.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition";
                 if (stage) stage.style.cursor = 'crosshair';
+                if (hintBar) {
+                    hintBar.className = "bg-indigo-950/60 border-b border-indigo-500/30 px-3 sm:px-4 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-indigo-200";
+                    hintBar.innerHTML = `<i class="fa-solid fa-hand-pointer text-indigo-400 shrink-0"></i><span><strong>Mode Buat Tombol Aktif:</strong> Seret kursor atau jari di atas foto sketsa untuk menggambar kotak area interaktif, lalu pilih layar tujuan.</span>`;
+                }
             }
         }
 
@@ -1811,7 +2254,7 @@
             panel.classList.add('flex');
 
             selectTarget.innerHTML = '<option value="">-- Pilih Layar Tujuan --</option>';
-            projectData.screens.filter(s => s.active).forEach(s => {
+            projectData.screens.filter(s => s.active && s.id !== activeCanvasScreenId).forEach(s => {
                 const opt = document.createElement('option');
                 opt.value = s.id;
                 opt.innerText = s.title;
@@ -1832,6 +2275,12 @@
                 saveProjectToStorage();
                 renderCanvasStage();
                 updateTargetPreview(targetId);
+                if (targetId) {
+                    const sidebar = document.getElementById('canvas-sidebar');
+                    if (sidebar && !sidebar.classList.contains('hidden')) {
+                        setTimeout(() => sidebar.classList.add('hidden'), 180);
+                    }
+                }
             }
         }
 
@@ -1842,6 +2291,10 @@
             if (hs) {
                 hs.transition = trans;
                 saveProjectToStorage();
+                const sidebar = document.getElementById('canvas-sidebar');
+                if (sidebar && !sidebar.classList.contains('hidden')) {
+                    setTimeout(() => sidebar.classList.add('hidden'), 180);
+                }
             }
         }
 
@@ -2598,6 +3051,114 @@
                 const registerPageFooter = (pageIndex, pageW, pageH, sectionSuffix = '') => {
                     footerRecords.push({ pageIndex, pageW, pageH, sectionSuffix });
                 };
+
+                // ==========================================
+                // BAGIAN 0: HALAMAN SAMPUL (COVER PAGE) RESMI LAPORAN SISWA
+                // ==========================================
+                {
+                    const cW = 210;
+                    const cH = 297;
+                    const cM = 20;
+                    const cContentW = cW - cM * 2;
+
+                    // Bingkai luar ganda halus khas laporan resmi
+                    pdf.setDrawColor(30, 41, 59);
+                    pdf.setLineWidth(0.7);
+                    pdf.rect(12, 12, cW - 24, cH - 24);
+                    pdf.setDrawColor(99, 102, 241);
+                    pdf.setLineWidth(0.25);
+                    pdf.rect(14, 14, cW - 28, cH - 28);
+
+                    // Header kecil atas
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(9);
+                    pdf.setTextColor(79, 70, 229);
+                    pdf.text('LAPORAN TUGAS PERANCANGAN ANTARMUKA (UI/UX)', cW / 2, 42, { align: 'center' });
+
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(8.5);
+                    pdf.setTextColor(100, 116, 139);
+                    pdf.text('PAPER PROTOTYPING STUDIO — DOKUMENTASI PROTOTIPE KERTAS', cW / 2, 48, { align: 'center' });
+
+                    // Garis pemisah atas
+                    pdf.setDrawColor(203, 213, 225);
+                    pdf.setLineWidth(0.4);
+                    pdf.line(cM + 10, 56, cW - cM - 10, 56);
+
+                    // Judul Utama Laporan
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(22);
+                    pdf.setTextColor(15, 23, 42);
+                    const wrappedTitle = pdf.splitTextToSize(projectName.toUpperCase(), cContentW - 10);
+                    pdf.text(wrappedTitle, cW / 2, 95, { align: 'center' });
+
+                    // Garis aksen di bawah judul
+                    const titleBottomY = 95 + wrappedTitle.length * 9 + 6;
+                    pdf.setFillColor(79, 70, 229);
+                    pdf.rect(cW / 2 - 25, titleBottomY, 50, 1.5, 'F');
+
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(10.5);
+                    pdf.setTextColor(71, 85, 105);
+                    pdf.text('Dokumen Spesifikasi Layar, Alur Interaksi, dan Peta Navigasi Aplikasi', cW / 2, titleBottomY + 12, { align: 'center' });
+
+                    // Tabel Identitas Siswa (Tengah)
+                    const infoY = 165;
+                    const infoW = 140;
+                    const infoX = (cW - infoW) / 2;
+                    pdf.setFillColor(248, 250, 252);
+                    pdf.setDrawColor(203, 213, 225);
+                    pdf.setLineWidth(0.35);
+                    pdf.roundedRect(infoX, infoY, infoW, 56, 3, 3, 'FD');
+
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(8.5);
+                    pdf.setTextColor(55, 48, 163);
+                    pdf.text('DISUSUN OLEH:', infoX + infoW / 2, infoY + 10, { align: 'center' });
+                    pdf.setDrawColor(226, 232, 240);
+                    pdf.line(infoX + 12, infoY + 13.5, infoX + infoW - 12, infoY + 13.5);
+
+                    const idRows = [
+                        ['Nama Siswa', studentName],
+                        ['Kelas', studentClass],
+                        ['Nomor Absen', studentNo],
+                        ['Tanggal Pengumpulan', exportDate]
+                    ];
+                    let rowY = infoY + 23;
+                    idRows.forEach(([lbl, val]) => {
+                        pdf.setFont('helvetica', 'bold');
+                        pdf.setFontSize(9.5);
+                        pdf.setTextColor(100, 116, 139);
+                        pdf.text(lbl, infoX + 14, rowY);
+                        pdf.text(':', infoX + 58, rowY);
+                        pdf.setFont('helvetica', 'bold');
+                        pdf.setTextColor(15, 23, 42);
+                        pdf.text(String(val), infoX + 63, rowY);
+                        rowY += 9;
+                    });
+
+                    // Kotak Ringkasan Isi Dokumen
+                    const sumY = 232;
+                    pdf.setFillColor(238, 242, 255);
+                    pdf.setDrawColor(199, 210, 254);
+                    pdf.roundedRect(infoX, sumY, infoW, 14, 2, 2, 'FD');
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(8.5);
+                    pdf.setTextColor(55, 48, 163);
+                    pdf.text(`Ringkasan Dokumen:  ${activeScreens.length} Layar Aktif   •   ${allMatrixRows.length} Total Interaksi`, cW / 2, sumY + 8.5, { align: 'center' });
+
+                    // Area Pengesahan / Penilaian Guru di bagian bawah
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.setFontSize(8.5);
+                    pdf.setTextColor(100, 116, 139);
+                    pdf.text('Nilai / Paraf Guru:', cW - cM - 28, 260, { align: 'center' });
+                    pdf.setDrawColor(148, 163, 184);
+                    pdf.setLineWidth(0.3);
+                    pdf.line(cW - cM - 52, 276, cW - cM - 4, 276);
+
+                    registerPageFooter(pdf.getNumberOfPages(), cW, cH, ' (Halaman Sampul)');
+                    pdf.addPage([210, 297], 'p');
+                }
 
                 // ==========================================
                 // BAGIAN A: HALAMAN PORTRAIT PER LAYAR (VEKTOR + MOCKUP SNAPSHOT)
@@ -3752,6 +4313,7 @@
             renderScreensGrid();
             setupCanvasHotspotDrawing();
             setupCropBoxDragListeners();
+            setupPerspectiveScannerListeners();
             restoreLastNavigationState();
 
             window.addEventListener('click', (e) => {
